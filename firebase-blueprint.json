@@ -1,0 +1,349 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "Portfolio project managed by the MKN administrator.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Project display title"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Website Development",
+            "AI Video Creation",
+            "Video Editing",
+            "Social Media Branding"
+          ],
+          "description": "Portfolio service category"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Detailed project description"
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Primary cover image URL"
+        },
+        "galleryUrls": {
+          "type": "array",
+          "description": "Additional project gallery image URLs (max 10)"
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Optional promotional video preview URL"
+        },
+        "liveUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional live website URL"
+        },
+        "technologies": {
+          "type": "array",
+          "description": "Technologies and tools used (max 15)"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the project is highlighted as featured"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"],
+          "description": "Publication visibility status"
+        },
+        "displayOrder": {
+          "type": "integer",
+          "description": "Ordering weight in portfolio display"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Admin UID that created the project"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "description",
+        "thumbnailUrl",
+        "galleryUrls",
+        "videoUrl",
+        "liveUrl",
+        "technologies",
+        "featured",
+        "status",
+        "displayOrder",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Client project enquiry submitted from the public MKN website.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "businessName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 40
+        },
+        "serviceRequired": {
+          "type": "string",
+          "enum": [
+            "Website Development",
+            "AI Video Creation",
+            "Video Editing & Motion Graphics",
+            "Social Media Management",
+            "Full Digital Brand Package"
+          ]
+        },
+        "budgetRange": {
+          "type": "string",
+          "enum": [
+            "Under ₹25,000 / $300",
+            "₹25,000 – ₹75,000 / $300 – $900",
+            "₹75,000 – ₹1,50,000 / $900 – $1,800",
+            "₹1,50,000+ / $1,800+"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "businessName",
+        "email",
+        "phone",
+        "serviceRequired",
+        "budgetRange",
+        "description",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Editable agency profile, founder portrait, and contact settings.",
+      "type": "object",
+      "properties": {
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "founderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "founderRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "founderIntro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "founderQuote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "founderPhotoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "tagline",
+        "founderName",
+        "founderRole",
+        "founderIntro",
+        "founderQuote",
+        "founderPhotoUrl",
+        "whatsappNumber",
+        "email",
+        "instagramUrl",
+        "linkedinUrl",
+        "youtubeUrl",
+        "updatedAt"
+      ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Metadata record for media uploaded to Firebase Storage.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "storagePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "contentType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "mediaKind": {
+          "type": "string",
+          "enum": ["image", "video"]
+        },
+        "uploadedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "url",
+        "storagePath",
+        "contentType",
+        "sizeBytes",
+        "mediaKind",
+        "uploadedBy",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized MKN administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio projects; public reads allowed only for published status."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Client enquiry submissions; public create allowed, read/update/delete admin-only."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Public agency configuration at /settings/site; writes admin-only."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Admin media library index for uploaded images and videos."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator registry."
+    }
+  }
+}

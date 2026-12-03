@@ -1,0 +1,288 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'mnkomal27@gmail.com' ||
+        request.auth.token.email == 'mnkomal4@gmail.com'
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isSafeUrlOrEmpty(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val == '' ||
+        val.matches('^https://.*') ||
+        val.matches('^http://.*') ||
+        val.matches('^/.*')
+      );
+    }
+
+    function isValidStringList(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidProjectShape(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'description', 'thumbnailUrl', 'galleryUrls',
+          'videoUrl', 'liveUrl', 'technologies', 'featured', 'status',
+          'displayOrder', 'authorUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'description', 'thumbnailUrl', 'galleryUrls',
+          'videoUrl', 'liveUrl', 'technologies', 'featured', 'status',
+          'displayOrder', 'authorUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.title, 1, 120) &&
+        data.category in [
+          'Website Development',
+          'AI Video Creation',
+          'Video Editing',
+          'Social Media Branding'
+        ] &&
+        isBoundedString(data.description, 1, 2000) &&
+        isSafeUrlOrEmpty(data.thumbnailUrl, 1500) &&
+        isValidStringList(data.galleryUrls, 10) &&
+        isSafeUrlOrEmpty(data.videoUrl, 1500) &&
+        isSafeUrlOrEmpty(data.liveUrl, 1000) &&
+        isValidStringList(data.technologies, 15) &&
+        data.featured is bool &&
+        data.status in ['published', 'draft'] &&
+        data.displayOrder is int &&
+        data.displayOrder >= 0 &&
+        data.displayOrder <= 10000 &&
+        isBoundedString(data.authorUid, 1, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiryShape(data) {
+      return data.keys().hasAll([
+          'fullName', 'businessName', 'email', 'phone', 'serviceRequired',
+          'budgetRange', 'description', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'fullName', 'businessName', 'email', 'phone', 'serviceRequired',
+          'budgetRange', 'description', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isBoundedString(data.fullName, 2, 120) &&
+        isBoundedString(data.businessName, 0, 160) &&
+        isBoundedString(data.email, 5, 200) &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        isBoundedString(data.phone, 5, 40) &&
+        data.serviceRequired in [
+          'Website Development',
+          'AI Video Creation',
+          'Video Editing & Motion Graphics',
+          'Social Media Management',
+          'Full Digital Brand Package'
+        ] &&
+        data.budgetRange in [
+          'Under ₹25,000 / $300',
+          '₹25,000 – ₹75,000 / $300 – $900',
+          '₹75,000 – ₹1,50,000 / $900 – $1,800',
+          '₹1,50,000+ / $1,800+'
+        ] &&
+        isBoundedString(data.description, 10, 3000) &&
+        data.status in ['new', 'contacted', 'archived'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'tagline', 'founderName', 'founderRole', 'founderIntro', 'founderQuote',
+          'founderPhotoUrl', 'whatsappNumber', 'email', 'instagramUrl',
+          'linkedinUrl', 'youtubeUrl', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'tagline', 'founderName', 'founderRole', 'founderIntro', 'founderQuote',
+          'founderPhotoUrl', 'whatsappNumber', 'email', 'instagramUrl',
+          'linkedinUrl', 'youtubeUrl', 'updatedAt'
+        ]) &&
+        isBoundedString(data.tagline, 1, 200) &&
+        isBoundedString(data.founderName, 1, 100) &&
+        isBoundedString(data.founderRole, 1, 120) &&
+        isBoundedString(data.founderIntro, 1, 2000) &&
+        isBoundedString(data.founderQuote, 1, 500) &&
+        isSafeUrlOrEmpty(data.founderPhotoUrl, 1500) &&
+        data.founderPhotoUrl.size() >= 1 &&
+        isBoundedString(data.whatsappNumber, 5, 30) &&
+        isBoundedString(data.email, 5, 200) &&
+        isSafeUrlOrEmpty(data.instagramUrl, 500) &&
+        isSafeUrlOrEmpty(data.linkedinUrl, 500) &&
+        isSafeUrlOrEmpty(data.youtubeUrl, 500) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll([
+          'name', 'url', 'storagePath', 'contentType', 'sizeBytes',
+          'mediaKind', 'uploadedBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'url', 'storagePath', 'contentType', 'sizeBytes',
+          'mediaKind', 'uploadedBy', 'createdAt'
+        ]) &&
+        isBoundedString(data.name, 1, 200) &&
+        isSafeUrlOrEmpty(data.url, 1500) &&
+        data.url.size() >= 1 &&
+        isBoundedString(data.storagePath, 1, 500) &&
+        isBoundedString(data.contentType, 1, 100) &&
+        data.sizeBytes is int &&
+        data.sizeBytes >= 0 &&
+        data.sizeBytes <= 104857600 &&
+        data.mediaKind in ['image', 'video'] &&
+        isBoundedString(data.uploadedBy, 1, 128) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        isBoundedString(data.email, 5, 200) &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Health check endpoint used by startup testConnection()
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Portfolio projects: public reads allowed ONLY for published status; all writes admin-only
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (isAdmin() || existing().status == 'published');
+      allow list: if isAdmin() || resource.data.status == 'published';
+
+      allow create: if isAdmin() &&
+        isValidId(projectId) &&
+        isValidProjectShape(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(projectId) &&
+        isValidProjectShape(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'description', 'thumbnailUrl', 'galleryUrls',
+          'videoUrl', 'liveUrl', 'technologies', 'featured', 'status',
+          'displayOrder', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // Client enquiries: PII strictly isolated to admin read/update/delete; public create allowed
+    match /enquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiryShape(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(enquiryId) &&
+        isValidEnquiryShape(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    // Website settings: public read for /settings/site; admin-only write
+    match /settings/{settingId} {
+      allow get: if settingId == 'site';
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        settingId == 'site' &&
+        isValidSiteSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        settingId == 'site' &&
+        isValidSiteSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'tagline', 'founderName', 'founderRole', 'founderIntro', 'founderQuote',
+          'founderPhotoUrl', 'whatsappNumber', 'email', 'instagramUrl',
+          'linkedinUrl', 'youtubeUrl', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Media library index: admin-only
+    match /media/{mediaId} {
+      allow get: if isAdmin() && isValidId(mediaId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(mediaId) &&
+        isValidMediaAsset(incoming()) &&
+        incoming().uploadedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(mediaId);
+    }
+
+    // Authorized admin registry
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}
